@@ -1,0 +1,21 @@
+from gradio_client import Client, handle_file
+import io,base64
+from PIL import Image
+
+class vlm_prompt_generation_api:
+    def __init__(self,img):
+        self.api = 'https://4c6dffbb66f4528f10.gradio.live'
+        self.img = img
+    
+    def generate_prompt(self):
+        client = Client(self.api)
+        # Convert numpy -> PIL
+        image_pil = Image.fromarray(self.img.astype("uint8"))
+        buffer = io.BytesIO()
+        image_pil.save(buffer, format="JPEG")
+        img_str = base64.b64encode(buffer.getvalue()).decode()
+        image_input = {
+            "url": f"data:image/jpeg;base64,{img_str}"
+        }        
+        result = client.predict(image_input,api_name='/predict')
+        return result

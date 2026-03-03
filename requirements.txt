@@ -1,0 +1,7 @@
+transformers 
+accelerate 
+torch 
+pillow
+streamlit
+gradio_client
+PIL
