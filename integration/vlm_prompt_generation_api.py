@@ -1,10 +1,11 @@
-from gradio_client import Client, handle_file
-import io,base64
+from gradio_client import Client
+import io,base64,os
 from PIL import Image
 
 class vlm_prompt_generation_api:
     def __init__(self,img):
-        self.api = 'https://4c6dffbb66f4528f10.gradio.live'
+        api_value = os.getenv('URL_VLM_GRADIO')
+        self.api = f'{api_value}'
         self.img = img
     
     def generate_prompt(self):

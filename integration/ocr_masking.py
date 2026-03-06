@@ -1,7 +1,7 @@
-import cv2
-import easyocr
+import cv2,easyocr,os
 import numpy as np
 from openai import OpenAI
+from dotenv import load_dotenv
 
 class ocr_masking:
     def __init__(self,img):
@@ -42,7 +42,9 @@ class ocr_masking:
 
     def generate_property_marketing_text(self,ocr_text):
 
-        client = OpenAI(api_key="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")
+        openai_key = os.getenv("OPEN_AI_KEY")
+        print(f"openai_key - {openai_key}")
+        client = OpenAI(api_key=f"{openai_key}")
 
         system_prompt = """
                 Task:

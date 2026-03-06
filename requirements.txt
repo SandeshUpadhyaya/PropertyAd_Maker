@@ -4,4 +4,7 @@ torch
 pillow
 streamlit
 gradio_client
-PIL
+openai
+google-genai
+google-generativeai
+python-dotenv

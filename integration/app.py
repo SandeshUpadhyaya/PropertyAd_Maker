@@ -3,8 +3,13 @@ from PIL import Image
 import ocr_masking
 #import vlm_prompt_generation 
 import vlm_prompt_generation_api
+import generate_images
+from dotenv import load_dotenv
 
 st.title("Upload the image of the property")
+
+# Load environment variables from .env file
+load_dotenv()
 
 # ---------- SESSION STATE INIT ----------
 if "clear_flag" not in st.session_state:
@@ -59,8 +64,10 @@ if submitted:
         # st.write(f"{text}\n")
         vlm_generator = vlm_prompt_generation_api.vlm_prompt_generation_api(mask)
         vlm_prompt = vlm_generator.generate_prompt()
-        st.write("\n=== FINAL GENERATION PROMPT ===\n")
-        st.write(f"{vlm_prompt}")
+        image_generator = generate_images.generate_images(mask,vlm_prompt)
+        gen_img_diffusion = image_generator.generate_property_poster_diffusion()
+        st.write("\n=== GENERATED IMAGE ===\n")
+        st.image(gen_img_diffusion)
     else:
         st.write("No image has been uploaded")    
     st.write(user_text)
