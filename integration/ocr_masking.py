@@ -23,6 +23,7 @@ class ocr_masking:
 
             results = self.reader.readtext(image_rgb)
             mask = np.zeros(image_rgb.shape[:2], dtype=np.uint8)
+            mask_img = np.zeros(image_rgb.shape[:2], dtype=np.uint8)
 
             text_final = ""
             for (bbox, text, conf) in results:
@@ -32,10 +33,16 @@ class ocr_masking:
                     pts = np.array(bbox).astype(np.int32)
                     # Fill the bounding box area in the mask with white (255)
                     cv2.fillPoly(mask, [pts], 255)
+                
+                pts1 = np.array(bbox).astype(np.int32)
+                cv2.fillPoly(mask_img, [pts1], 255)
             
             # Use OpenCV's inpainting for text removal
             # INPAINT_TELEA is one of the available inpainting algorithms
-            output_img = cv2.inpaint(image_rgb, mask, inpaintRadius=3, flags=cv2.INPAINT_TELEA)
+            mask_img = cv2.morphologyEx(mask_img, cv2.MORPH_CLOSE, np.ones((25,25), np.uint8))
+            mask_img = cv2.dilate(mask_img, np.ones((35,35), np.uint8), iterations=1)
+            output_img = cv2.inpaint(image_rgb, mask_img, 3, cv2.INPAINT_TELEA)
+            #output_img = cv2.inpaint(image_rgb, mask_img, inpaintRadius=3, flags=cv2.INPAINT_TELEA)
             text_final = self.generate_property_marketing_text(text_final)
 
             return output_img,text_final
@@ -43,7 +50,6 @@ class ocr_masking:
     def generate_property_marketing_text(self,ocr_text):
 
         openai_key = os.getenv("OPEN_AI_KEY")
-        print(f"openai_key - {openai_key}")
         client = OpenAI(api_key=f"{openai_key}")
 
         system_prompt = """

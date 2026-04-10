@@ -12,39 +12,48 @@ class generate_images:
     
     def generate_property_poster_openai(self):
 
-        client = OpenAI(api_key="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")
-        global total_execution_time_seconds
-        start_time = time.time()
+        openai_key = os.getenv("OPEN_AI_KEY")
+        client = OpenAI(api_key=f"{openai_key}")
+        # Convert numpy → PIL and force RGB
+        if isinstance(self.img, Image.Image):
+            image_pil = self.img.convert("RGB")
+        else:
+            image_pil = Image.fromarray(self.img.astype("uint8")).convert("RGB")
+        buffer = io.BytesIO()
+        image_pil.save(buffer, format="JPEG")
+        buffer.seek(0)
+        # IMPORTANT: give the buffer a filename so MIME type is detected
+        buffer.name = "image.jpg"
         result = client.images.edit(
             model="gpt-image-1-mini",
-            image=[
-                open(self.img, "rb"),
-            ],
+            image=[buffer],
             prompt=self.prompt_txt,
             size="1024x1024",
             background="opaque"
         )
-        end_time = time.time()
-        execution_time = end_time - start_time
-        total_execution_time_seconds += execution_time
-
         image_base64 = result.data[0].b64_json
         image_bytes = base64.b64decode(image_base64)
-
-        # output_path = f"property_ad_poster_openai_{iteration_index}.png"
-        # with open(output_path, "wb") as f:
-        #     f.write(image_bytes)
 
         return image_bytes
 
     def generate_property_poster_gemini(self):
-        global total_execution_time_seconds
-        start_time = time.time()
-
-        client_gemini = genai.Client(api_key="Gemini API Key")
+        
+        gemini_key = os.getenv("GEMINI_KEY")
+        client_gemini = genai.Client(api_key=f"{gemini_key}")
+        # convert numpy/PIL → bytes
+        buffer = io.BytesIO()
+        try:
+            Image.fromarray(self.img).save(buffer, format="PNG")
+        except Exception as e:
+            self.img.save(buffer, format="PNG")
+        image_bytes = buffer.getvalue()
         response = client_gemini.models.generate_content(
             model="gemini-2.5-flash-image",
-            contents=[self.prompt_txt, self.img],
+            contents=[self.prompt_txt, 
+                      types.Part.from_bytes(
+                            data=image_bytes,
+                            mime_type="image/png"
+                            )],
             config=types.GenerateContentConfig(
             response_modalities=['TEXT', 'IMAGE'],
             image_config=types.ImageConfig(
@@ -52,10 +61,6 @@ class generate_images:
                 image_size="1K")
             )
         )
-
-        end_time = time.time()
-        execution_time = end_time - start_time
-        total_execution_time_seconds += execution_time
 
         for part in response.parts:
             if part.inline_data is not None:

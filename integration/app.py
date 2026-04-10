@@ -5,6 +5,8 @@ import ocr_masking
 import vlm_prompt_generation_api
 import generate_images
 from dotenv import load_dotenv
+import text_overlay
+import check_similarity
 
 st.title("Upload the image of the property")
 
@@ -56,19 +58,117 @@ if uploaded:
 # ---------- SUBMIT ----------
 if submitted:
     st.success("Submitted!")
-    if uploaded is not None:
-        ocr_masking = ocr_masking.ocr_masking(uploaded)
-        mask,text = ocr_masking.ocr_detection()
-        # st.image(mask)
-        # st.write("Text in the image :")
-        # st.write(f"{text}\n")
-        vlm_generator = vlm_prompt_generation_api.vlm_prompt_generation_api(mask)
-        vlm_prompt = vlm_generator.generate_prompt()
-        image_generator = generate_images.generate_images(mask,vlm_prompt)
-        gen_img_diffusion = image_generator.generate_property_poster_diffusion()
-        st.write("\n=== GENERATED IMAGE ===\n")
-        st.image(gen_img_diffusion)
-    else:
-        st.write("No image has been uploaded")    
-    st.write(user_text)
+    steps = [
+    "OCR Engine Processing",
+    "Generating prompts from VLM",
+    "Generating images with OpenAI, Gemini and Diffusion",
+    "Checking Similarity",
+    "Overlaying text on the best image",
+    "Adding final enhancements with OpenAI",
+    ]
 
+    progress_bar = st.progress(0)
+    status_text  = st.empty()
+    if uploaded is not None:
+        for i, step in enumerate(steps):
+            status_text.text(f"🔄 Step {i+1}/{len(steps)}: {step}")
+            progress_bar.progress((i + 1) / len(steps))
+
+            ## OCR & Masking
+            if step == "OCR Engine Processing":
+                ocr_masking = ocr_masking.ocr_masking(uploaded)
+                mask,text = ocr_masking.ocr_detection()
+
+            ## VLM Prompt Generation
+            elif step == "Generating prompts from VLM":
+                vlm_generator = vlm_prompt_generation_api.vlm_prompt_generation_api(mask,user_text)
+                vlm_prompt = vlm_generator.generate_prompt()
+
+            ## Image Generation
+            elif step == "Generating images with OpenAI, Gemini and Diffusion":
+                image_generator = generate_images.generate_images(mask,vlm_prompt)
+                gen_img_openai = image_generator.generate_property_poster_openai()
+                gen_img_gemini = image_generator.generate_property_poster_gemini()
+                gen_img_diffusion = image_generator.generate_property_poster_diffusion()
+
+            ##Check similarity between actual image and generated images and pick the best one
+            elif step == "Checking Similarity":
+                if user_text == "":
+                    check_sim = check_similarity.check_similarity(mask,gen_img_openai,gen_img_gemini)
+                else:
+                    check_sim = check_similarity.check_similarity(mask,gen_img_openai,gen_img_gemini,gen_img_diffusion)
+                best_img = check_sim.compare_images()
+                
+                if best_img == 1:
+                    img = gen_img_openai
+                elif best_img == 2:
+                    img = gen_img_gemini
+                else:
+                    img = gen_img_diffusion
+
+            ## Overlay text on the best image
+            elif step == "Overlaying text on the best image":
+                text_overlay = text_overlay.text_overlay(img, text)
+                text_overlay_img = text_overlay.overlay_text_on_image()
+
+            elif step == "Adding final enhancements with OpenAI":
+                ## Send the text overlay image to OpenAI for final poster enhancement
+                final_image_prompt = f""" You are a professional graphic designer specializing in high-quality, modern poster design.
+
+                                            Given an input poster image, your task is to enhance the visual presentation of the existing text while preserving the original content and background image.
+
+                                            STRICT RULES:
+                                            - DO NOT modify, replace, or distort the background image
+                                            - DO NOT remove any existing text
+                                            - DO NOT change, rephrase, or add any words
+                                            - Preserve all text exactly as it appears
+
+                                            SPATIAL PLACEMENT RULES (CRITICAL):
+                                            - Analyze the image to detect empty or low-detail areas (e.g., sky, plain walls, background regions)
+                                            - Place text ONLY in these free spaces
+                                            - DO NOT place text over important elements such as buildings, people, or key objects
+                                            - Ensure the main subject remains fully visible and unobstructed
+                                            - Maintain proper margins from edges and visual elements
+
+                                            TYPOGRAPHY & LAYOUT IMPROVEMENTS:
+                                            - Reposition text intelligently for better composition
+                                            - Adjust font styles (modern, elegant, bold, minimal)
+                                            - Modify font sizes to create clear visual hierarchy
+                                            - Change text colors for better contrast and aesthetics
+                                            - Improve spacing (line height, letter spacing, padding)
+                                            - Align text using a clean grid or structured layout
+
+                                            TEXT BACKGROUND ENHANCEMENTS (IMPORTANT):
+                                            - Optionally add background elements behind text ONLY if it improves readability and aesthetics
+                                            - Examples: semi-transparent boxes, soft gradient overlays, subtle blur panels, or highlight strips
+                                            - Ensure these elements:
+                                            - Blend naturally with the image
+                                            - Do NOT block or distract from important background content
+                                            - Maintain a premium and minimal look (avoid heavy or harsh boxes)
+
+                                            ICON USAGE:
+                                            - Add minimal, relevant icons where appropriate
+                                            - Use clean, modern, consistent icon styles
+                                            - Avoid clutter; limit the number of icons
+                                            - Place icons close to related text only
+
+                                            DESIGN PRINCIPLES:
+                                            - Maintain a clean, balanced, and professional layout
+                                            - Ensure high readability across the image
+                                            - Avoid clutter and overlapping elements
+                                            - Use color combinations that complement the background
+                                            - Create strong visual hierarchy (headline, subheadline, details)
+
+                                            STYLE GOAL:
+                                            Make the poster look polished, modern, and professionally designed, similar to high-end marketing or real estate visuals.
+
+                                            OUTPUT:
+                                            Return the improved poster image with enhanced typography, layout, optional icons, and subtle text background elements where appropriate — without altering the original text or background image."""
+                image_generator_final = generate_images.generate_images(text_overlay_img,final_image_prompt)
+                gen_final_img_openai = image_generator_final.generate_property_poster_openai()
+                st.write("\n=== GENERATED IMAGE ===\n")
+                st.image(gen_final_img_openai)
+
+        status_text.text("✅ Done!")
+    else:
+        st.write("No image has been uploaded")

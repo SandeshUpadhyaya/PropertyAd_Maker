@@ -8,3 +8,5 @@ openai
 google-genai
 google-generativeai
 python-dotenv
+lpips
+clip
