@@ -104,6 +104,8 @@ class check_similarity:
                 weights["lpips"] * scores["lpips"]
             )
             results.append({"image_index": i, "scores": scores, "weighted_score": weighted_score})
+            
+            print(f"Image {i+1} → CLIP: {scores['clip']:.4f} | SSIM: {scores['ssim']:.4f} | LPIPS: {1 - scores['lpips']:.4f} | DINO: {scores['dino']:.4f} | Weighted: {weighted_score:.4f}")
         
         # Pick the best image based on weighted score
         best = max(results, key=lambda x: x["weighted_score"])

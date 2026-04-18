@@ -7,6 +7,7 @@ import generate_images
 from dotenv import load_dotenv
 import text_overlay
 import check_similarity
+import time
 
 st.title("Upload the image of the property")
 
@@ -87,9 +88,23 @@ if submitted:
             ## Image Generation
             elif step == "Generating images with OpenAI, Gemini and Diffusion":
                 image_generator = generate_images.generate_images(mask,vlm_prompt)
+                openai_start_time = time.time()
                 gen_img_openai = image_generator.generate_property_poster_openai()
+                openai_end_time = time.time()
+                openai_duration = openai_end_time - openai_start_time
+                st.write(f"OpenAI image generation time: {openai_duration:.2f} seconds")
+                gemini_start_time = time.time()
+
                 gen_img_gemini = image_generator.generate_property_poster_gemini()
+                gemini_end_time = time.time()
+                gemini_duration = gemini_end_time - gemini_start_time
+                st.write(f"Gemini image generation time: {gemini_duration:.2f} seconds")
+
+                diffusion_start_time = time.time()
                 gen_img_diffusion = image_generator.generate_property_poster_diffusion()
+                diffusion_end_time = time.time()
+                diffusion_duration = diffusion_end_time - diffusion_start_time
+                st.write(f"Diffusion image generation time: {diffusion_duration:.2f} seconds")
 
             ##Check similarity between actual image and generated images and pick the best one
             elif step == "Checking Similarity":
