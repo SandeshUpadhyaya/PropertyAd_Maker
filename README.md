@@ -16,4 +16,4 @@ Property agents in Singapore are expected to produce highquality marketing creat
 | :------------ |:---------------:| :-----| :-----|
 | JIA XINGJIE | A0139137A | Ideation, Creation of workflow for generation of the image, Similarity score checking| e0003022@u.nus.edu |
 | SANDESH SREEPATHY UPADHYAYA | A0327834X | Ideation, Creation of OCR pipeline and VLM model, Integration into a single pipeline | e1456589@u.nus.edu|
-| THUN ZHEN HONG |  | Ideation , Creation of mask recommender model, Generation of the final image  | e1582495@u.nus.edu |
+| THUN ZHEN HONG | A0331639B | Ideation , Creation of mask recommender model, Generation of the final image  | e1582495@u.nus.edu |
