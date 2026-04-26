@@ -128,38 +128,11 @@ if submitted:
 
             elif step == "Adding final enhancements with OpenAI":
                 ## Send the text overlay image to OpenAI for final poster enhancement
-                final_image_prompt = f""" You are a professional graphic designer specializing in high-quality, modern poster design.
+                final_image_prompt_1 = f""" You are a professional graphic designer specializing in high-quality, modern poster design.
 
                                             Given an input poster image, your task is to enhance the visual presentation of the existing text while preserving the original content and background image.
-
-                                            STRICT RULES:
-                                            - DO NOT modify, replace, or distort the background image
-                                            - DO NOT remove any existing text
-                                            - DO NOT change, rephrase, or add any words
-                                            - Preserve all text exactly as it appears
-
-                                            SPATIAL PLACEMENT RULES (CRITICAL):
-                                            - Analyze the image to detect empty or low-detail areas (e.g., sky, plain walls, background regions)
-                                            - Place text ONLY in these free spaces
-                                            - DO NOT place text over important elements such as buildings, people, or key objects
-                                            - Ensure the main subject remains fully visible and unobstructed
-                                            - Maintain proper margins from edges and visual elements
-
-                                            TYPOGRAPHY & LAYOUT IMPROVEMENTS:
-                                            - Reposition text intelligently for better composition
-                                            - Adjust font styles (modern, elegant, bold, minimal)
-                                            - Modify font sizes to create clear visual hierarchy
-                                            - Change text colors for better contrast and aesthetics
-                                            - Improve spacing (line height, letter spacing, padding)
-                                            - Align text using a clean grid or structured layout
-
-                                            TEXT BACKGROUND ENHANCEMENTS (IMPORTANT):
-                                            - Optionally add background elements behind text ONLY if it improves readability and aesthetics
-                                            - Examples: semi-transparent boxes, soft gradient overlays, subtle blur panels, or highlight strips
-                                            - Ensure these elements:
-                                            - Blend naturally with the image
-                                            - Do NOT block or distract from important background content
-                                            - Maintain a premium and minimal look (avoid heavy or harsh boxes)
+                                            Feel Free to add Maps , Floor plans, selling point, pricing, include additional information in the poster as needed by researching the property details online based on the OCR text extracted from the image.
+                                            feel free to rearrange designs, change in color. Also if required you can make the poster to two parts with floor plans and maps on one side and the main poster on the other side. This is not mandatory, only if you think it will enhance the poster. 
 
                                             ICON USAGE:
                                             - Add minimal, relevant icons where appropriate
@@ -167,19 +140,43 @@ if submitted:
                                             - Avoid clutter; limit the number of icons
                                             - Place icons close to related text only
 
-                                            DESIGN PRINCIPLES:
-                                            - Maintain a clean, balanced, and professional layout
-                                            - Ensure high readability across the image
-                                            - Avoid clutter and overlapping elements
-                                            - Use color combinations that complement the background
-                                            - Create strong visual hierarchy (headline, subheadline, details)
-
                                             STYLE GOAL:
                                             Make the poster look polished, modern, and professionally designed, similar to high-end marketing or real estate visuals.
 
                                             OUTPUT:
                                             Return the improved poster image with enhanced typography, layout, optional icons, and subtle text background elements where appropriate — without altering the original text or background image."""
-                image_generator_final = generate_images.generate_images(text_overlay_img,final_image_prompt)
+                final_image_prompt_2 = """ You are given a real estate marketing image with embedded text. Redesign the text layout while preserving the exact wording. Do NOT change any text content. Only reposition and restyle.
+
+                                            Enhance readability by applying selective background treatment:
+
+                                            Add a soft blur or depth-of-field effect to areas behind text (especially bottom section)
+                                            Apply a subtle dark gradient overlay (bottom to mid) to improve text contrast
+                                            Keep buildings and key architectural elements sharp and clear
+
+                                            Rearrange layout as follows:
+
+                                            Top: small header texts aligned left, center, right
+                                            Center: large luxury title + smaller subtitle
+                                            Mid-lower: tagline centered
+                                            Bottom: features in evenly spaced columns
+                                            Footer: centered call-to-action
+
+                                            ICON USAGE:
+                                            - Add minimal, relevant icons where appropriate
+                                            - Use clean, modern, consistent icon styles
+                                            - Avoid clutter; limit the number of icons
+                                            - Place icons close to related text only
+
+                                            Design style:
+                                            Minimal, premium real estate poster, elegant typography, clean spacing, high-end brochure aesthetic
+
+                                            Constraints:
+
+                                            Do NOT alter or regenerate text
+                                            Do NOT distort background image
+                                            Blur only where necessary for readability
+                                            Maintain natural lighting and realism """
+                image_generator_final = generate_images.generate_images(text_overlay_img,final_image_prompt_2)
                 gen_final_img_openai = image_generator_final.generate_property_poster_openai()
                 st.write("\n=== GENERATED IMAGE ===\n")
                 st.image(gen_final_img_openai)
