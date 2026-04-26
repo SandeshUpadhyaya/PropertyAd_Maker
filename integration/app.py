@@ -176,7 +176,7 @@ if submitted:
                                             Do NOT distort background image
                                             Blur only where necessary for readability
                                             Maintain natural lighting and realism """
-                image_generator_final = generate_images.generate_images(text_overlay_img,final_image_prompt_2)
+                image_generator_final = generate_images.generate_images(text_overlay_img,final_image_prompt_1)
                 gen_final_img_openai = image_generator_final.generate_property_poster_openai()
                 st.write("\n=== GENERATED IMAGE ===\n")
                 st.image(gen_final_img_openai)
