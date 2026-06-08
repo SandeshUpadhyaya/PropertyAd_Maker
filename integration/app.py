@@ -131,7 +131,7 @@ if submitted:
                 final_image_prompt_1 = f""" You are a professional graphic designer specializing in high-quality, modern poster design.
 
                                             Given an input poster image, your task is to enhance the visual presentation of the existing text while preserving the original content and background image.
-                                            Feel Free to add Maps , Floor plans, selling point, pricing, include additional information in the poster as needed by researching the property details online based on the OCR text extracted from the image.
+                                            If a map or floor plan is included, it MUST be based on actual property information extracted from OCR text or verified property data. Do not invent locations, landmarks, room layouts, dimensions, or labels.
                                             feel free to rearrange designs, change in color. Also if required you can make the poster to two parts with floor plans and maps on one side and the main poster on the other side. This is not mandatory, only if you think it will enhance the poster. 
 
                                             ICON USAGE:
@@ -139,6 +139,42 @@ if submitted:
                                             - Use clean, modern, consistent icon styles
                                             - Avoid clutter; limit the number of icons
                                             - Place icons close to related text only
+
+                                             MAP REQUIREMENTS:
+                                            - Only generate a map if the property address, development name, or location can be confidently identified.
+                                            - Use the actual property location.
+                                            - Display nearby landmarks, MRT stations, schools, shopping malls, parks, and major roads where applicable.
+                                            - Include readable labels for all key locations.
+                                            - The map must appear as a professional real-estate location map rather than a decorative illustration.
+                                            - Do not create fictional streets, landmarks, or locations.
+
+                                            CRITICAL MAP LABEL RULE:
+                                            - All road names, MRT stations, landmarks, schools, and place names are factual information.
+                                            - These labels must be copied from verified map data and rendered as text overlays.
+                                            - Do not generate them as part of the artwork.
+                                            - Incorrect or unreadable labels are not permitted.
+
+                                            FLOOR PLAN POLICY:
+                                            - Never invent or design a new floor plan.
+                                            - Only use a floor plan that can be obtained from verified property information.
+                                            - If an existing floor plan is available, reproduce it faithfully.
+                                            - Preserve room positions, room counts, dimensions, and labels.
+                                            - Maintain all room names exactly as shown in the source.
+                                            - Do not rearrange rooms for aesthetic purposes.
+                                            - Do not simplify or redraw the layout unless necessary for readability.
+                                            - If a verified floor plan cannot be obtained, omit the floor plan section entirely.
+                                            
+                                            INFORMATION HIERARCHY:
+                                            - Property name must be the most prominent element.
+                                            - Key selling points, price, location, and contact information must remain highly readable.
+                                            - Maps and floor plans are supporting elements and should not overpower the primary marketing message.
+                                            
+                                            ACCURACY RULE:
+                                            - Never fabricate property facts.
+                                            - If accurate floor plan or location data cannot be confidently determined, omit the map or floor plan entirely rather than generating an inaccurate version.
+                                            - Prioritize factual correctness over visual completeness.
+                                            
+                                            Only add a map or floor plan when verified property information is available. Accuracy is mandatory. If verification is not possible, improve the poster using typography, layout, icons, selling points, pricing, and visual hierarchy instead.
 
                                             STYLE GOAL:
                                             Make the poster look polished, modern, and professionally designed, similar to high-end marketing or real estate visuals.

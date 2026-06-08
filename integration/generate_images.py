@@ -25,7 +25,7 @@ class generate_images:
         # IMPORTANT: give the buffer a filename so MIME type is detected
         buffer.name = "image.jpg"
         result = client.images.edit(
-            model="gpt-image-1-mini",
+            model="gpt-image-1.5",
             image=[buffer],
             prompt=self.prompt_txt,
             size="1024x1024",
