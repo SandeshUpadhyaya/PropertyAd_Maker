@@ -216,6 +216,8 @@ if submitted:
                 gen_final_img_openai = image_generator_final.generate_property_poster_openai()
                 st.write("\n=== GENERATED IMAGE ===\n")
                 st.image(gen_final_img_openai)
+                st.write("\n === FINAL EVALUATION ===\n")
+                check_sim.final_evaluation(gen_final_img_openai)
 
         status_text.text("✅ Done!")
     else:

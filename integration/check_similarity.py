@@ -73,12 +73,17 @@ class check_similarity:
         input_img       : numpy array, PIL Image, or bytes
         generated_imgs  : list of images (numpy array, PIL Image, or bytes)
         """
+        # weights = {
+        #     "clip"  : 0.40,   # 40% weightage
+        #     "dino"  : 0.40,   # 40% weightage
+        #     "ssim"  : 0.10,   # 10% weightage
+        #     "lpips" : 0.10,   # 10% weightage
+        # }
+
         weights = {
-            "clip"  : 0.40,   # 40% weightage
-            "dino"  : 0.40,   # 40% weightage
-            "ssim"  : 0.10,   # 10% weightage
-            "lpips" : 0.10,   # 10% weightage
-        }
+                    "clip"  : 0.50,   # 40% weightage
+                    "dino"  : 0.50,   # 40% weightage
+                }
 
         input_pil = self.to_pil(self.act_img)
         if self.dif_img == None:
@@ -89,26 +94,48 @@ class check_similarity:
         for i, gen_img in enumerate(generated_imgs):
             gen_pil = self.to_pil(gen_img)
 
+            # scores = {
+            #     "clip"  : self.clip_similarity(input_pil, gen_pil),
+            #     "ssim"  : self.ssim_similarity(input_pil, gen_pil),
+            #     "lpips" : self.lpips_similarity(input_pil, gen_pil),  # Lower = more similar
+            #     "dino"  : self.dino_similarity(input_pil, gen_pil)
+            # }
+
             scores = {
-                "clip"  : self.clip_similarity(input_pil, gen_pil),
-                "ssim"  : self.ssim_similarity(input_pil, gen_pil),
-                "lpips" : self.lpips_similarity(input_pil, gen_pil),  # Lower = more similar
-                "dino"  : self.dino_similarity(input_pil, gen_pil)
-            }
+                    "clip"  : self.clip_similarity(input_pil, gen_pil),
+                    "dino"  : self.dino_similarity(input_pil, gen_pil)
+                    }
 
             # Weighted score
+            # weighted_score = (
+            #     weights["clip"]  * scores["clip"]  +
+            #     weights["dino"]  * scores["dino"]  +
+            #     weights["ssim"]  * scores["ssim"]  +
+            #     weights["lpips"] * scores["lpips"]
+            # )
+
             weighted_score = (
-                weights["clip"]  * scores["clip"]  +
-                weights["dino"]  * scores["dino"]  +
-                weights["ssim"]  * scores["ssim"]  +
-                weights["lpips"] * scores["lpips"]
-            )
+                            weights["clip"]  * scores["clip"]  +
+                            weights["dino"]  * scores["dino"] 
+                        )
+
             results.append({"image_index": i, "scores": scores, "weighted_score": weighted_score})
             
-            print(f"Image {i+1} → CLIP: {scores['clip']:.4f} | SSIM: {scores['ssim']:.4f} | LPIPS: {1 - scores['lpips']:.4f} | DINO: {scores['dino']:.4f} | Weighted: {weighted_score:.4f}")
+            #print(f"Image {i+1} → CLIP: {scores['clip']:.4f} | SSIM: {scores['ssim']:.4f} | LPIPS: {1 - scores['lpips']:.4f} | DINO: {scores['dino']:.4f} | Weighted: {weighted_score:.4f}")
+            print(f"Image {i+1} → CLIP: {scores['clip']:.4f}  | DINO: {scores['dino']:.4f} | Weighted: {weighted_score:.4f}")
         
         # Pick the best image based on weighted score
         best = max(results, key=lambda x: x["weighted_score"])
         print(f"\n✅ Best Image → Image {best['image_index'] + 1} with Weighted Score: {best['weighted_score']:.4f}")
 
         return best['image_index'] + 1
+
+    def final_evaluation(self,img):
+        input_pil = self.to_pil(self.act_img)
+        gen_pil = self.to_pil(img) 
+        scores = {
+                "ssim"  : self.ssim_similarity(input_pil, gen_pil),
+                "lpips" : self.lpips_similarity(input_pil, gen_pil),  # Lower = more similar
+                }
+
+        print(f"Image → SSIM: {scores['ssim']:.4f} | LPIPS: {1 - scores['lpips']:.4f}")

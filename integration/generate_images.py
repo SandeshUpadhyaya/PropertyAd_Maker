@@ -25,7 +25,7 @@ class generate_images:
         # IMPORTANT: give the buffer a filename so MIME type is detected
         buffer.name = "image.jpg"
         result = client.images.edit(
-            model="gpt-image-1.5",
+            model="gpt-image-2",
             image=[buffer],
             prompt=self.prompt_txt,
             size="1024x1024",
@@ -93,5 +93,5 @@ class generate_images:
         image_input = {
             "url": f"data:image/jpeg;base64,{img_str}"
         }        
-        result = client.predict(image_input,self.prompt_txt,api_name='/predict')
+        result = client.predict(image_input,self.prompt_txt,api_name='/diffusion_model')
         return result

@@ -19,5 +19,5 @@ class vlm_prompt_generation_api:
         image_input = {
             "url": f"data:image/jpeg;base64,{img_str}"
         }        
-        result = client.predict(image_input, self.user_txt,api_name='/predict')
+        result = client.predict(image_input, self.user_txt,api_name='/analyze')
         return result

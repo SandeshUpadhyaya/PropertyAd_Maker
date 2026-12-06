@@ -100,7 +100,7 @@ class ocr_masking:
             """
 
         response = client.chat.completions.create(
-            model="gpt-4.1-nano",   # or "gpt-4.1"
+            model="gpt-4.1",   # or "gpt-4.1"
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt}
